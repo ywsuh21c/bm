@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Body &amp; Mind">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ecece8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Body &amp; Mind</title>
+<style>
+html { background: #ecece8; color: #0f1012; } @media (prefers-color-scheme: dark) { html { background: #0f1012; color: #eee; } }
+#z { font: 16px -apple-system, BlinkMacSystemFont, sans-serif; max-width: 360px; margin: 22vh auto 0; padding: 0 24px; }
+#z h1 { font-size: 20px; margin: 0 0 8px; } #z p { margin: 0 0 16px; opacity: .7; }
+#z input, #z button { display: block; width: 100%; box-sizing: border-box; min-height: 48px; border-radius: 12px; font: inherit; margin: 0 0 10px; }
+#z input { padding: 0 14px; border: 1px solid #aaa; background: transparent; color: inherit; }
+#z button { border: 0; background: #0f1012; color: #fff; font-weight: 700; } @media (prefers-color-scheme: dark) { #z button { background: #eee; color: #111; } }
+#z-pill { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); z-index: 90; padding: 8px 14px; border-radius: 999px; background: #0f1012; color: #fff; font: 600 13px -apple-system, sans-serif; white-space: nowrap; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<div id="z"></div>
+<script>
+(async () => {
+  const LS = localStorage, Z = document.getElementById('z'), enc = new TextEncoder();
+  const hex = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  const hm = location.hash.match(/k=([\w-]{20,})/), keep = /keep=1/.test(location.hash);
+  if (hm) { LS.setItem('dk', hm[1]); if (!keep) history.replaceState(null, '', location.pathname); }
+  const key = LS.getItem('dk');
+  const setup = (msg) => {
+    Z.innerHTML = `<form id="zf"><h1>Body &amp; Mind</h1><p>${msg || '이 기기는 아직 연결되지 않았어.'}</p><input id="zk" placeholder="키 붙여 넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button>연결</button></form>`;
+    document.getElementById('zf').onsubmit = (e) => { e.preventDefault(); const v = document.getElementById('zk').value.trim().replace(/^.*k=/, '').replace(/&.*$/, ''); if (/^[\w-]{20,}$/.test(v)) { LS.setItem('dk', v); location.reload(); } };
+  };
+  const retry = (msg) => { Z.innerHTML = `<p>${msg}</p><button id="zr">다시 시도</button>`; document.getElementById('zr').onclick = () => location.reload(); };
+  if (!key) return setup();
+
+  let B;
+  try {
+    const buf = await (await fetch('app.bin')).arrayBuffer();
+    const ck = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode(key + '|enc')), 'AES-GCM', false, ['decrypt']);
+    B = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, ck, buf.slice(12))));
+  } catch (e) { if (e && e.name === 'OperationError') { LS.removeItem('dk'); return setup('키가 맞지 않아. 다시 붙여 넣어 줘.'); } return retry('화면 파일을 받지 못했어.'); }
+
+  const tok = await hex(key + '|api');
+  const rpc = async (fn, args) => {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
+    try {
+      const r = await (await fetch(B.ep, { method: 'POST', body: JSON.stringify({ kind: 'rpc', t: tok, fn, args }), signal: ac.signal })).json();
+      if (!r.ok) throw new Error(r.error || '실패');
+      return r.r;
+    } finally { clearTimeout(tm); }
+  };
+  const run = (ok, fail) => new Proxy({}, { get: (_, name) => name === 'withSuccessHandler' ? (h) => run(h, fail) : name === 'withFailureHandler' ? (h) => run(ok, h)
+    : (...args) => { rpc(name, args).then((r) => { if (ok) ok(r); }, (e) => { if (fail) fail(e); else console.error(name, e); }); } });
+  window.google = { script: { run: run() } };
+
+  let W = null, first = false;
+  try { W = JSON.parse(LS.getItem('web-last') || 'null'); } catch (e) { }
+  if (!W || !W.data) {
+    Z.innerHTML = '<p>처음 한 번 자료를 받는 중…</p>';
+    try { W = await rpc('web', []); LS.setItem('web-last', JSON.stringify(W)); first = true; }
+    catch (e) { if (e.message === 'key') { LS.removeItem('dk'); return setup('키가 맞지 않아. 다시 붙여 넣어 줘.'); } return retry('자료를 받지 못했어.'); }
+  }
+
+  window.SOLO = true; document.documentElement.classList.add('solo'); window.__DATA = W.data;
+  B.links.forEach((h) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+  const st = document.createElement('style'); st.textContent = B.css; document.head.appendChild(st);
+  document.body.innerHTML = B.body;
+  const sc = document.createElement('script'); sc.textContent = B.js; document.body.appendChild(sc);
+  window.__T = Math.round(performance.now());
+  try { const y = +sessionStorage.getItem('zy'); sessionStorage.removeItem('zy'); if (y) scrollTo(0, y); } catch (e) { }
+
+  const pill = (t) => { let p = document.getElementById('z-pill'); if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement('div'); p.id = 'z-pill'; document.body.appendChild(p); } p.textContent = t; };
+  let act = 0, want = false, n = 0, last = Date.now();
+  ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, () => { act = Date.now(); }, true));
+  const busy = () => Date.now() - act < 4000 || [...document.querySelectorAll('.sw-ov')].some((x) => !x.hidden) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  const tick = () => { if (!busy()) { try { sessionStorage.setItem('zy', scrollY); } catch (e) { } return location.reload(); } if (++n < 40) setTimeout(tick, 3000); };
+  const reloadSoon = () => { if (want) return; want = true; n = 0; tick(); };
+  const today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+  const web = async () => { last = Date.now();
+    try { const r = await rpc('web', [W.h]); if (r && !r.same) { LS.setItem('web-last', JSON.stringify(r)); W = r; reloadSoon(); } else pill(''); } catch (e) { pill(''); } };
+  if (!first) { if (W.data.today !== today) pill('새 자료 받는 중…'); web(); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (want) { n = 0; tick(); } else if (Date.now() - last > 60000) web(); });
+  if (keep && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) { pill('공유 버튼 → «홈 화면에 추가»'); setTimeout(() => pill(''), 15000); }
+
+  fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then(async (v) => {
+    v = v.trim(); if (!v || v === B.v || sessionStorage.getItem('zv') === v) return;
+    sessionStorage.setItem('zv', v);
+    const c = await caches.open('bm');
+    await Promise.all(['./', 'app.bin'].map((u) => fetch(u, { cache: 'reload' }).then((r) => r.ok && c.put(new URL(u, location.href).href.split('#')[0].split('?')[0], r))));
+    reloadSoon();
+  }).catch(() => { });
+})();
+</script>
+</body>
+</html>
