@@ -73,7 +73,7 @@ html { background: #ecece8; color: #0f1012; } @media (prefers-color-scheme: dark
   const st = document.createElement('style'); st.textContent = B.css; document.head.appendChild(st);
   document.body.innerHTML = B.body;
   const sc = document.createElement('script'); sc.textContent = B.js; document.body.appendChild(sc);
-  window.__T = Math.round(performance.now());
+  window.__T = Math.round(performance.now()); document.documentElement.dataset.t = window.__T;
   try { const y = +sessionStorage.getItem('zy'); sessionStorage.removeItem('zy'); if (y) scrollTo(0, y); } catch (e) { }
 
   const pill = (t) => { let p = document.getElementById('z-pill'); if (!t) { if (p) p.remove(); return; } if (!p) { p = document.createElement('div'); p.id = 'z-pill'; document.body.appendChild(p); } p.textContent = t; };
