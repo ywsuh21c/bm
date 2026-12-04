@@ -32,6 +32,7 @@ html { background: #ecece8; color: #0f1012; } @media (prefers-color-scheme: dark
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   const hm = location.hash.match(/k=([\w-]{20,})/), keep = /keep=1/.test(location.hash);
   if (hm) { LS.setItem('dk', hm[1]); if (!keep) history.replaceState(null, '', location.pathname); }
+  addEventListener('hashchange', () => { if (/k=[\w-]{20,}/.test(location.hash)) location.reload(); });   // 이미 열린 탭에 연결 링크가 들어온 경우
   const key = LS.getItem('dk');
   const setup = (msg) => {
     Z.innerHTML = `<form id="zf"><h1>Body &amp; Mind</h1><p>${msg || '이 기기는 아직 연결되지 않았어.'}</p><input id="zk" placeholder="키 붙여 넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button>연결</button></form>`;
