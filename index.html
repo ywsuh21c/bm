@@ -90,13 +90,17 @@ html { background: #ecece8; color: #0f1012; } @media (prefers-color-scheme: dark
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (want) { n = 0; tick(); } else if (Date.now() - last > 60000) web(); });
   if (keep && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) { pill('공유 버튼 → «홈 화면에 추가»'); setTimeout(() => pill(''), 15000); }
 
-  fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then(async (v) => {
+  let vAt = 0;
+  const verCheck = () => { vAt = Date.now(); fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then(async (v) => {
     v = v.trim(); if (!v || v === B.v || sessionStorage.getItem('zv') === v) return;
     sessionStorage.setItem('zv', v);
     const c = await caches.open('bm');
     await Promise.all(['./', 'app.bin'].map((u) => fetch(u, { cache: 'reload' }).then((r) => r.ok && c.put(new URL(u, location.href).href.split('#')[0].split('?')[0], r))));
     reloadSoon();
-  }).catch(() => { });
+  }).catch(() => { }); };
+  verCheck();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - vAt > 60000) verCheck(); });
+  setInterval(() => { if (!document.hidden) verCheck(); }, 600000);
 })();
 </script>
 </body>
