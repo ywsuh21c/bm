@@ -14,3 +14,11 @@ self.addEventListener('fetch', (e) => {
     return net;
   }));
 });
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data.json(); } catch (x) { }
+  e.waitUntil(self.registration.showNotification(d.title || 'Body & Mind', { body: d.body || '', tag: d.tag || 'bm', icon: 'icon-180.png', data: d }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => (cs[0] && cs[0].focus ? cs[0].focus() : self.clients.openWindow('./'))));
+});
