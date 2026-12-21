@@ -45,8 +45,10 @@ html { background: #ecece8; color: #0f1012; } @media (prefers-color-scheme: dark
 @keyframes th-rise { from { transform: translate3d(0, 108%, 0); } to { transform: translate3d(-18px, -14%, 0); } }
 @keyframes th-twk { 0%, 100% { opacity: .1; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
 @keyframes th-pop { 0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(1.2) rotate(var(--dr)); } }
-.th-burst { position: fixed; left: 50%; top: 42%; width: 0; height: 0; z-index: 2147482000; pointer-events: none; } .th-burst i { position: absolute; font-style: normal; font-size: 20px; color: var(--th-ink2, var(--accent)); animation: th-pop .95s cubic-bezier(.2,.7,.3,1) both; }
-@media (prefers-reduced-motion: reduce) { .thfx i { animation: none; opacity: .5; } .thfx:not(.twinkle) i { display: none; } .th-burst { display: none; } }
+.th-burst { position: fixed; left: 50%; top: 42%; width: 0; height: 0; z-index: 2147482000; pointer-events: none; } .th-burst b { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; font: 800 17px var(--sans, -apple-system, sans-serif); color: #fff; background: rgba(15,16,18,.86); padding: 10px 16px; border-radius: 999px; box-shadow: 0 8px 30px rgba(0,0,0,.3); animation: th-msg 2.5s ease both; } .th-burst.big i { font-size: 24px; animation-duration: 1.3s; }
+@keyframes th-msg { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.9); } 12%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -70%); } }
+.th-burst i { position: absolute; font-style: normal; font-size: 20px; color: var(--th-ink2, var(--accent)); animation: th-pop .95s cubic-bezier(.2,.7,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .thfx i { animation: none; opacity: .5; } .thfx:not(.twinkle) i { display: none; } .th-burst i { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sp-h, .sp-h i, .sp-w { animation-duration: .01s; animation-delay: 0s; } }
 </style>
 </head>
