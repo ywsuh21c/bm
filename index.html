@@ -141,10 +141,10 @@ function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미
 
   let B;
   try {
-    const buf = await (await fetch('app.bin')).arrayBuffer();
     const ck = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode(key + '|enc')), 'AES-GCM', false, ['decrypt']);
-    B = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, ck, buf.slice(12))));
-  } catch (e) { if (e && e.name === 'OperationError') { LS.removeItem('dk'); return setup('키가 맞지 않아. 다시 붙여 넣어 줘.'); } return retry('화면 파일을 받지 못했어.'); }
+    const open = async (opt) => { const r = await fetch('app.bin', opt); if (!r.ok) throw new Error('http'); const buf = await r.arrayBuffer(); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, ck, buf.slice(12)))); };
+    try { B = await open(); } catch (e1) { await new Promise((r) => setTimeout(r, 1500)); B = await open({ cache: 'reload' }); }   // 12/21: 올리는 도중의 깨진 파일 때문에 키를 지우던 것 → 한 번 더 받고, 키는 지우지 않음
+  } catch (e) { if (e && e.name === 'OperationError') return setup('화면을 열지 못했어. 잠시 뒤 새로고침하거나, 키를 다시 붙여 넣어 줘.'); return retry('화면 파일을 받지 못했어.'); }
 
   const tok = await hex(key + '|api');
   const rpc = async (fn, args) => {
