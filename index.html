@@ -36,11 +36,17 @@ html { background: #ecece8; color: #0f1012; } @media (prefers-color-scheme: dark
 @keyframes sp-go { 0% { opacity: .16; transform: scale(.9); } 100% { opacity: 1; transform: none; box-shadow: 0 0 26px 2px var(--c); } }
 @keyframes sp-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-color-scheme: dark) { #sp { background: #0f1012; } .sp-h { background: #1d1f24; box-shadow: 0 0 0 1px #2c2f35, 0 18px 40px rgba(0,0,0,.5); } .sp-w { color: #f2f2f0; } }
-#sp[data-th="winter"] { background: linear-gradient(170deg, #0b1830 0%, #15315a 55%, #24558a 100%); overflow: hidden; } #sp[data-th="winter"] .sp-w { color: #fff; } #sp[data-th="winter"] .sp-h { background: #10141c; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 18px 40px rgba(0,0,0,.45); } #sp[data-th="winter"] .sp-in { position: relative; z-index: 1; }
-#sp[data-th="winter"]::before, #sp[data-th="winter"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
-#sp[data-th="winter"]::before { top: -260px; background-image: radial-gradient(circle at 44% 22%, rgba(255,255,255,0.62) 0 1.7px, transparent 2.4px), radial-gradient(circle at 71% 15%, rgba(255,255,255,0.62) 0 1.7px, transparent 2.4px), radial-gradient(circle at 67% 30%, rgba(255,255,255,0.75) 0 1.3px, transparent 2.0px), radial-gradient(circle at 11% 33%, rgba(255,255,255,0.75) 0 1.4px, transparent 2.1px), radial-gradient(circle at 75% 18%, rgba(255,255,255,0.82) 0 2.3px, transparent 3.0px), radial-gradient(circle at 77% 10%, rgba(255,255,255,0.74) 0 1.9px, transparent 2.6px), radial-gradient(circle at 31% 8%, rgba(255,255,255,0.65) 0 1.9px, transparent 2.6px), radial-gradient(circle at 56% 21%, rgba(255,255,255,0.8) 0 1.9px, transparent 2.6px), radial-gradient(circle at 74% 90%, rgba(255,255,255,0.8) 0 1.5px, transparent 2.2px); background-size: 260px 260px; animation: sp-snow 10s linear infinite; }
-#sp[data-th="winter"]::after { top: -190px; background-image: radial-gradient(circle at 84% 27%, rgba(255,255,255,0.44) 0 1.0px, transparent 1.7px), radial-gradient(circle at 11% 75%, rgba(255,255,255,0.35) 0 0.7px, transparent 1.4px), radial-gradient(circle at 90% 71%, rgba(255,255,255,0.38) 0 1.0px, transparent 1.7px), radial-gradient(circle at 77% 61%, rgba(255,255,255,0.36) 0 1.0px, transparent 1.7px), radial-gradient(circle at 26% 92%, rgba(255,255,255,0.32) 0 1.2px, transparent 1.9px), radial-gradient(circle at 41% 70%, rgba(255,255,255,0.39) 0 1.0px, transparent 1.7px), radial-gradient(circle at 60% 39%, rgba(255,255,255,0.32) 0 1.1px, transparent 1.8px), radial-gradient(circle at 68% 56%, rgba(255,255,255,0.39) 0 0.8px, transparent 1.5px), radial-gradient(circle at 65% 56%, rgba(255,255,255,0.47) 0 0.7px, transparent 1.4px), radial-gradient(circle at 74% 76%, rgba(255,255,255,0.5) 0 1.3px, transparent 2.0px), radial-gradient(circle at 46% 91%, rgba(255,255,255,0.42) 0 0.9px, transparent 1.6px); background-size: 190px 190px; animation: sp-snow2 17s linear infinite; }
-@keyframes sp-snow { to { transform: translate3d(0, 260px, 0); } } @keyframes sp-snow2 { to { transform: translate3d(0, 190px, 0); } }
+#sp[data-th] { background: var(--th-hero); overflow: hidden; isolation: isolate; } #sp[data-th] .sp-w { color: #fff; } #sp[data-th] .sp-h { background: #10141c; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 18px 40px rgba(0,0,0,.45); }
+.thfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.thfx i { position: absolute; top: 0; height: 100%; width: 0; font-style: normal; line-height: 1; white-space: nowrap; color: var(--th-ink, #fff); will-change: transform, opacity; animation: th-fall 10s linear infinite; }
+.thfx.rise i { animation-name: th-rise; } .thfx.twinkle i { height: auto; animation-name: th-twk; animation-timing-function: ease-in-out; }
+.thfx.soft i { opacity: .6; }
+@keyframes th-fall { 0% { transform: translate3d(0, -12%, 0); } 50% { transform: translate3d(22px, 48%, 0); } 100% { transform: translate3d(-6px, 108%, 0); } }
+@keyframes th-rise { from { transform: translate3d(0, 108%, 0); } to { transform: translate3d(-18px, -14%, 0); } }
+@keyframes th-twk { 0%, 100% { opacity: .1; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes th-pop { 0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(1.2) rotate(var(--dr)); } }
+.th-burst { position: fixed; left: 50%; top: 42%; width: 0; height: 0; z-index: 2147482000; pointer-events: none; } .th-burst i { position: absolute; font-style: normal; font-size: 20px; color: var(--th-ink2, var(--accent)); animation: th-pop .95s cubic-bezier(.2,.7,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .thfx i { animation: none; opacity: .5; } .thfx:not(.twinkle) i { display: none; } .th-burst { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sp-h, .sp-h i, .sp-w { animation-duration: .01s; animation-delay: 0s; } }
 </style>
 </head>
@@ -54,12 +60,71 @@ html { background: #ecece8; color: #0f1012; } @media (prefers-color-scheme: dark
   const hm = location.hash.match(/k=([\w-]{20,})/), keep = /keep=1/.test(location.hash);
   if (hm) { LS.setItem('dk', hm[1]); if (!keep) history.replaceState(null, '', location.pathname); }
   addEventListener('hashchange', () => { if (/k=[\w-]{20,}/.test(location.hash)) location.reload(); });   // 이미 열린 탭에 연결 링크가 들어온 경우
+// key: [이름, 설명, 아이콘, 맨 위 카드 배경, [강조색 밝은 화면, 어두운 화면], 날리는 것, 움직임, 날리는 것 색, 흰 카드 위 색]
+const TH = {
+  def: ['기본', '지금까지의 디자인', '◐'],
+  spring: ['Spring', '벚꽃 · 3~5월', '🌸', 'linear-gradient(160deg,#3a1630,#8a3a66 60%,#d9799f)', ['#d6457f', '#ff8fb8'], ['🌸', '🌸', '·'], 'fall', '#ffd9e8', '#f2a7c3'],
+  summer: ['Summer', '바다 · 6~8월', '🌊', 'linear-gradient(160deg,#052a3d,#0b5d7a 60%,#19a3b8)', ['#0e8fa8', '#5fd3e6'], ['○', '◦', '○', '◌'], 'rise', '#d9f6ff', '#7cc8dc'],
+  autumn: ['Autumn', '단풍 · 9~11월', '🍁', 'linear-gradient(160deg,#2b1408,#7a3413 60%,#c96a1f)', ['#c2571a', '#ff9a4d'], ['🍁', '🍂', '🍁'], 'fall', '#ffd9b0', '#e0a070'],
+  winter: ['Winter', '눈 · 12~2월', '❄', 'linear-gradient(160deg,#0b1830,#15315a 58%,#1f4b7c)', ['#2f7fd1', '#7ab8ff'], ['❄', '•', '•', '❅', '•'], 'fall', '#ffffff', '#a9cdf2'],
+  newyear: ['New Year', '12/31 ~ 1/1', '✨', 'linear-gradient(160deg,#0a0a1a,#221a4a 60%,#4b2a7a)', ['#7a4be0', '#b79cff'], ['✦', '✧', '✨', '✦'], 'twinkle', '#ffd76a', '#d9b24a'],
+  seollal: ['설날', '음력 1/1 · 앞뒤 하루', '🧧', 'linear-gradient(160deg,#3a0a0a,#8a1414 60%,#c8322a)', ['#c8322a', '#ff8a7a'], ['🧧', '✦', '🏮'], 'fall', '#ffd76a', '#e6a23c'],
+  samil: ['삼일절', '3/1', '🇰🇷', 'linear-gradient(160deg,#0d1b3a,#1b3a7a 55%,#b5283a)', ['#c8102e', '#ff7a8a'], ['🇰🇷', '✦', '✧'], 'fall', '#ffffff', '#9fb4dc'],
+  children: ['어린이날', '5/5', '🎈', 'linear-gradient(160deg,#103a5c,#2a7fb8 55%,#ffb23f)', ['#f08a00', '#ffc24d'], ['🎈', '🎈', '⭐'], 'rise', '#fff3c4', '#f2b84b'],
+  buddha: ['부처님오신날', '음력 4/8', '🪷', 'linear-gradient(160deg,#1a1030,#4a2a6a 55%,#c86a9a)', ['#b5488a', '#ff9ed0'], ['🏮', '🪷', '🏮'], 'rise', '#ffe0f0', '#e39ac0'],
+  memorialkr: ['현충일', '6/6', '🕯', 'linear-gradient(160deg,#0c0f16,#1c2330 60%,#2f3b4f)', ['#4b5b78', '#a9b8d4'], ['✦', '·', '✧'], 'twinkle', '#e8edf7', '#b4bfd4'],
+  gwangbok: ['광복절', '8/15', '🇰🇷', 'linear-gradient(160deg,#0d1b3a,#1b3a7a 55%,#b5283a)', ['#c8102e', '#ff7a8a'], ['🇰🇷', '✦', '✧'], 'fall', '#ffffff', '#9fb4dc'],
+  chuseok: ['추석', '음력 8/15 · 앞뒤 하루', '🌕', 'linear-gradient(160deg,#0a1026,#1c2a55 60%,#3a4a7a)', ['#b98200', '#ffd76a'], ['✦', '✧', '🍂', '✦'], 'twinkle', '#ffe9a8', '#d9b24a'],
+  gaecheon: ['개천절', '10/3', '🇰🇷', 'linear-gradient(160deg,#0d1b3a,#1b3a7a 55%,#b5283a)', ['#c8102e', '#ff7a8a'], ['🇰🇷', '✦', '✧'], 'fall', '#ffffff', '#9fb4dc'],
+  hangul: ['한글날', '10/9', '가', 'linear-gradient(160deg,#101828,#22324f 60%,#3d5a80)', ['#3d5a80', '#9cc0f0'], ['ㄱ', 'ㄴ', 'ㄷ', 'ㅁ', 'ㅅ', 'ㅇ', 'ㅎ', 'ㅏ', 'ㅗ'], 'fall', '#ffffff', '#9fb4dc'],
+  christmas: ['Christmas', '12/24 ~ 25', '🎄', 'linear-gradient(160deg,#0a2a1a,#14532d 55%,#a01d26)', ['#c0262d', '#ff7a7a'], ['❄', '•', '⭐', '🎄', '•'], 'fall', '#ffffff', '#9ec7a8'],
+  mlk: ['MLK Day', '1월 셋째 월요일', '🕊', 'linear-gradient(160deg,#0a1a3f,#1f3a8a 55%,#b22234)', ['#b22234', '#ff7a85'], ['🕊', '★', '☆'], 'rise', '#ffffff', '#9fb4dc'],
+  valentine: ["Valentine's Day", '2/14', '💗', 'linear-gradient(160deg,#3a0a20,#a01d4a 60%,#ff6f91)', ['#e0326a', '#ff8fb0'], ['💗', '♥', '💕'], 'rise', '#ffd1df', '#f29ab5'],
+  presidents: ["Presidents' Day", '2월 셋째 월요일', '🇺🇸', 'linear-gradient(160deg,#0a1a3f,#1f3a8a 55%,#b22234)', ['#b22234', '#ff7a85'], ['★', '☆', '★'], 'fall', '#ffffff', '#9fb4dc'],
+  memorialus: ['Memorial Day', '5월 마지막 월요일', '🇺🇸', 'linear-gradient(160deg,#0a1a3f,#1f3a8a 55%,#b22234)', ['#b22234', '#ff7a85'], ['★', '☆', '🇺🇸'], 'fall', '#ffffff', '#9fb4dc'],
+  juneteenth: ['Juneteenth', '6/19', '✊', 'linear-gradient(160deg,#101010,#7a1a1a 55%,#1f6b3a)', ['#b3261e', '#ff8a7a'], ['★', '✦', '★'], 'twinkle', '#ffd76a', '#c9a24a'],
+  july4: ['Independence Day', '7/4', '🗽', 'linear-gradient(160deg,#0a1a3f,#1f3a8a 55%,#b22234)', ['#b22234', '#ff7a85'], ['★', '✨', '☆', '✦'], 'twinkle', '#ffffff', '#9fb4dc'],
+  labor: ['Labor Day', '9월 첫 월요일', '🇺🇸', 'linear-gradient(160deg,#0a1a3f,#1f3a8a 55%,#b22234)', ['#b22234', '#ff7a85'], ['★', '☆', '★'], 'fall', '#ffffff', '#9fb4dc'],
+  columbus: ['Columbus Day', '10월 둘째 월요일', '⛵', 'linear-gradient(160deg,#0a1a3f,#1f3a8a 55%,#b22234)', ['#b22234', '#ff7a85'], ['★', '☆', '⛵'], 'fall', '#ffffff', '#9fb4dc'],
+  halloween: ['Halloween', '10/31', '🎃', 'linear-gradient(160deg,#120a1c,#3a1a55 55%,#e8730c)', ['#e8730c', '#ffa040'], ['🎃', '👻', '🦇'], 'fall', '#ffb060', '#c9a0e0'],
+  veterans: ['Veterans Day', '11/11', '🎖', 'linear-gradient(160deg,#0a1a3f,#1f3a8a 55%,#b22234)', ['#b22234', '#ff7a85'], ['★', '🎖', '☆'], 'fall', '#ffffff', '#9fb4dc'],
+  thanksgiving: ['Thanksgiving', '11월 넷째 목요일', '🦃', 'linear-gradient(160deg,#2a1608,#6b3a12 55%,#c98a1f)', ['#b5701a', '#ffbf66'], ['🍂', '🍁', '🌽', '🥧'], 'fall', '#ffe0b0', '#d9a565'],
+  race: ['Race Day', '대회 날', '🏁', 'linear-gradient(160deg,#101010,#2a2a2a 55%,#ff5a1f)', ['#ff5a1f', '#ff8a5c'], ['🏁', '🎉', '✦', '🏃'], 'fall', '#ffffff', '#ffb08f'],
+  finish: ['Program Finish', 'Program 마지막 날', '🏆', 'linear-gradient(160deg,#1a1405,#5c4708 55%,#d4a017)', ['#b98200', '#ffd76a'], ['🏆', '✦', '✨', '⭐'], 'twinkle', '#ffe9a8', '#d9b24a'] };
+const TH_GRP = [['Seasons', ['spring', 'summer', 'autumn', 'winter']], ['🇰🇷 한국', ['newyear', 'seollal', 'samil', 'children', 'buddha', 'memorialkr', 'gwangbok', 'chuseok', 'gaecheon', 'hangul', 'christmas']],
+  ['🇺🇸 미국', ['mlk', 'valentine', 'presidents', 'memorialus', 'juneteenth', 'july4', 'labor', 'columbus', 'halloween', 'veterans', 'thanksgiving']], ['Events', ['race', 'finish']]];
+const TH_LUN = { seollal: ['2026-02-17', '2027-02-07', '2028-01-27', '2029-02-13', '2030-02-03', '2031-01-23', '2032-02-11', '2033-01-31', '2034-02-19', '2035-02-08'],
+  buddha: ['2026-05-24', '2027-05-13', '2028-05-02', '2029-05-20', '2030-05-09', '2031-05-28', '2032-05-16', '2033-05-06', '2034-05-25', '2035-05-15'],
+  chuseok: ['2026-09-25', '2027-09-15', '2028-10-03', '2029-09-22', '2030-09-12', '2031-10-01', '2032-09-19', '2033-09-08', '2034-09-27', '2035-09-16'] };
+function thDay(iso) {   // 그날의 공휴일 테마 (없으면 '')
+  const y = +iso.slice(0, 4), md = iso.slice(5), t = new Date(iso + 'T00:00:00Z'), shift = (n) => new Date(t.getTime() + n * 864e5).toISOString().slice(0, 10);
+  const nth = (m, wd, n) => { const d = new Date(Date.UTC(y, m - 1, 1)), off = (wd - d.getUTCDay() + 7) % 7; return `${String(m).padStart(2, '0')}-${String(1 + off + (n - 1) * 7).padStart(2, '0')}`; };
+  const last = (m, wd) => { const d = new Date(Date.UTC(y, m, 0)); return `${String(m).padStart(2, '0')}-${String(d.getUTCDate() - (d.getUTCDay() - wd + 7) % 7).padStart(2, '0')}`; };
+  for (const k of ['seollal', 'chuseok']) if ([-1, 0, 1].some((n) => TH_LUN[k].includes(shift(n)))) return k;
+  if (TH_LUN.buddha.includes(iso)) return 'buddha';
+  const fix = { '12-31': 'newyear', '01-01': 'newyear', '03-01': 'samil', '05-05': 'children', '06-06': 'memorialkr', '08-15': 'gwangbok', '10-03': 'gaecheon', '10-09': 'hangul', '12-24': 'christmas', '12-25': 'christmas',
+    '02-14': 'valentine', '06-19': 'juneteenth', '07-04': 'july4', '10-31': 'halloween', '11-11': 'veterans' };
+  if (fix[md]) return fix[md];
+  const mov = { [nth(1, 1, 3)]: 'mlk', [nth(2, 1, 3)]: 'presidents', [last(5, 1)]: 'memorialus', [nth(9, 1, 1)]: 'labor', [nth(10, 1, 2)]: 'columbus', [nth(11, 4, 4)]: 'thanksgiving' };
+  return mov[md] || '';
+}
+const thSeason = (iso) => { const m = +iso.slice(5, 7); return m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn'; };
+const thAutoKey = (iso) => thDay(iso) || thSeason(iso);
+function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미 있으면 바꿈)
+  if (!host) return; const old = host.querySelector(':scope > .thfx'); const T = TH[key];
+  if (!T || !T[5]) { if (old) old.remove(); return; }
+  if (old && old.dataset.k === key) return; if (old) old.remove();
+  const box = document.createElement('div'); box.className = 'thfx ' + T[6] + (soft ? ' soft' : ''); box.dataset.k = key; box.setAttribute('aria-hidden', 'true'); box.style.setProperty('--th-ink', soft ? T[8] : T[7]);
+  let h = ''; for (let i = 0; i < n; i++) { const g = T[5][i % T[5].length], l = (i * 37 + 11) % 97 + 1, dur = T[6] === 'twinkle' ? 2.4 + (i * 7 % 5) * .6 : 9 + (i * 13) % 10, sz = /^[•·◦]$/.test(g) ? 12 + (i * 5) % 8 : 11 + (i * 7) % 9;
+    h += `<i style="left:${l}%;${T[6] === 'twinkle' ? `top:${(i * 53 + 7) % 90 + 3}%;` : ''}animation-duration:${dur}s;animation-delay:-${((i * 2.3) % dur).toFixed(1)}s;font-size:${sz}px">${g}</i>`; }
+  box.innerHTML = h; host.appendChild(box);
+}
   const key = LS.getItem('dk');
   let SP = null; const spAt = performance.now();
   const spOff = (now) => { if (!SP) return; const el = SP; SP = null; setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 380); }, now ? 0 : Math.max(0, 1650 - (performance.now() - spAt))); };
   try { if (key && !sessionStorage.getItem('zs') && (navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(max-width: 700px)').matches)) {
-    sessionStorage.setItem('zs', '1'); SP = document.createElement('div'); SP.id = 'sp'; { const tv = LS.getItem('theme'), m = new Date(Date.now() + 324e5).getUTCMonth() + 1, th = tv === 'def' ? '' : tv === 'winter' || (!tv && (m === 12 || m <= 2)) ? 'winter' : ''; if (th) SP.dataset.th = th; }
-    SP.innerHTML = '<div class="sp-in"><div class="sp-h"><i></i><i></i><i></i></div><div class="sp-w">Body &amp; Mind</div></div>'; document.documentElement.appendChild(SP);
+    sessionStorage.setItem('zs', '1'); SP = document.createElement('div'); SP.id = 'sp';
+    SP.innerHTML = '<div class="sp-in"><div class="sp-h"><i></i><i></i><i></i></div><div class="sp-w">Body &amp; Mind</div></div>'; document.documentElement.appendChild(SP); try { let k = LS.getItem('theme'); const iso = new Date(Date.now() + 324e5).toISOString().slice(0, 10); if (!TH[k]) { let c = null; try { c = JSON.parse(LS.getItem('th-now') || 'null'); } catch (e2) { } k = c && c.d === iso && TH[c.k] ? c.k : thAutoKey(iso); } if (k !== 'def' && TH[k]) { SP.dataset.th = k; SP.style.setProperty('--th-hero', TH[k][3]); thFx(SP, k, 26); } } catch (e1) { }
   } } catch (e) { }
   const setup = (msg) => {
     spOff(true);
