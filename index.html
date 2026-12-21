@@ -122,7 +122,10 @@ function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미
     h += `<i style="left:${l}%;${T[6] === 'twinkle' ? `top:${(i * 53 + 7) % 90 + 3}%;` : ''}animation-duration:${dur}s;animation-delay:-${((i * 2.3) % dur).toFixed(1)}s;font-size:${sz}px">${g}</i>`; }
   box.innerHTML = h; host.appendChild(box);
 }
-  const key = LS.getItem('dk');
+  // 12/21: 키가 자꾸 사라지던 것 → 키를 따로 한 벌 더 보관(Cache Storage)하고, 없으면 거기서 되살림. 저절로 지우는 코드는 없앰.
+  const KB = { get: async () => { try { const r = await (await caches.open('bm-k')).match('k'); return r ? (await r.text()).trim() : ''; } catch (e) { return ''; } }, put: async (v) => { try { await (await caches.open('bm-k')).put('k', new Response(v)); } catch (e) { } } };
+  let key = LS.getItem('dk');
+  if (key) KB.put(key); else { const b = await KB.get(); if (/^[\w-]{20,}$/.test(b)) { key = b; LS.setItem('dk', b); } }
   let SP = null, spAt = -1e9, spMin = 1650;
   const spOff = (now) => { if (!SP) return; const el = SP; SP = null; setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 380); }, now ? 0 : Math.max(0, spMin - (performance.now() - spAt))); };
   const spPhone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(max-width: 700px)').matches;
@@ -133,8 +136,16 @@ function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미
   { let q = ''; try { q = sessionStorage.getItem('zq') || ''; sessionStorage.removeItem('zq'); } catch (e) { } if (q !== '1') spShow(q === 'c'); }
   const setup = (msg) => {
     spOff(true);
-    Z.innerHTML = `<form id="zf"><h1>Body &amp; Mind</h1><p>${msg || '이 기기는 아직 연결되지 않았어.'}</p><input id="zk" type="password" placeholder="키 붙여 넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><button>연결</button></form>`;
-    document.getElementById('zf').onsubmit = (e) => { e.preventDefault(); const v = document.getElementById('zk').value.trim().replace(/^.*k=/, '').replace(/&.*$/, ''); if (/^[\w-]{20,}$/.test(v)) { LS.setItem('dk', v); location.reload(); } };
+    Z.innerHTML = `<form id="zf"><h1>Body &amp; Mind</h1><p>${msg || '이 기기는 아직 연결되지 않았어.'}</p><input id="zk" type="password" placeholder="비밀번호 또는 키" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button>연결</button></form>`;
+    document.getElementById('zf').onsubmit = async (e) => { e.preventDefault(); const raw = document.getElementById('zk').value.trim(), v = raw.replace(/^.*k=/, '').replace(/&.*$/, ''), say = (t) => { Z.querySelector('p').textContent = t; };
+      if (/^[\w-]{20,}$/.test(v)) { LS.setItem('dk', v); await KB.put(v); return location.reload(); }
+      if (raw.length < 8) return say('비밀번호(8자 이상)나 연결 키를 넣어 줘.');
+      say('확인 중…');
+      try { const r = await fetch('pw.bin', { cache: 'no-store' }); if (!r.ok) throw new Error('none'); const buf = await r.arrayBuffer();   // 내가 정한 비밀번호로 잠근 키 (12/21)
+        const km = await crypto.subtle.importKey('raw', enc.encode(raw), 'PBKDF2', false, ['deriveKey']), ck = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: buf.slice(0, 16), iterations: 600000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const k = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(16, 28) }, ck, buf.slice(28))); if (!/^[\w-]{20,}$/.test(k)) throw new Error('bad');
+        LS.setItem('dk', k); await KB.put(k); location.reload();
+      } catch (er) { say(er.message === 'none' ? '비밀번호가 아직 설정되지 않았어. 연결 키를 붙여 넣어 줘.' : '비밀번호가 맞지 않아.'); } };
   };
   const retry = (msg) => { spOff(true); Z.innerHTML = `<p>${msg}</p><button id="zr">다시 시도</button>`; document.getElementById('zr').onclick = () => location.reload(); };
   if (!key) return setup();
@@ -164,7 +175,7 @@ function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미
   if (!W || !W.data) {
     Z.innerHTML = '<p>처음 한 번 자료를 받는 중…</p>';
     try { W = await rpc('web', []); LS.setItem('web-last', JSON.stringify(W)); first = true; }
-    catch (e) { if (e.message === 'key') { LS.removeItem('dk'); return setup('키가 맞지 않아. 다시 붙여 넣어 줘.'); } return retry('자료를 받지 못했어.'); }
+    catch (e) { if (e.message === 'key') return setup('키가 맞지 않아. 다시 붙여 넣어 줘.'); return retry('자료를 받지 못했어.'); }
   }
 
   window.SOLO = true; document.documentElement.classList.add('solo'); window.__DATA = W.data;
