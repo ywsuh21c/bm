@@ -27,14 +27,14 @@ html { background: #ecece8; color: #0f1012; } @media (prefers-color-scheme: dark
 #sp.out { opacity: 0; pointer-events: none; } #sp.out .sp-in { transform: scale(1.08); }
 .sp-in { display: flex; flex-direction: column; align-items: center; gap: 26px; transition: transform .34s cubic-bezier(.3,0,.2,1); margin-top: -6vh; }
 .sp-h { width: 76px; padding: 14px 0; border-radius: 38px; background: #17191d; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 18px 40px rgba(15,16,18,.22); animation: sp-pop .42s cubic-bezier(.2,1.3,.4,1) both; }
-.sp-h i { width: 48px; height: 48px; border-radius: 50%; background: var(--c); opacity: .16; }
+.sp-h i { width: 48px; height: 48px; border-radius: 50%; background: var(--c); opacity: .16; box-shadow: 0 0 24px 1px var(--c); will-change: opacity, transform; }
 .sp-h i:nth-child(1) { --c: #e84c4f; animation: sp-blink .34s ease .28s both; }
 .sp-h i:nth-child(2) { --c: #f6c026; animation: sp-blink .34s ease .56s both; }
 .sp-h i:nth-child(3) { --c: #21a668; animation: sp-go .5s cubic-bezier(.2,1.4,.4,1) .84s both; }
 .sp-w { font: 800 22px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.02em; color: #0f1012; animation: sp-up .45s cubic-bezier(.2,.8,.2,1) .95s both; }
 @keyframes sp-pop { from { transform: scale(.55); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sp-blink { 0% { opacity: .16; } 45% { opacity: 1; box-shadow: 0 0 22px var(--c); } 100% { opacity: .16; box-shadow: none; } }
-@keyframes sp-go { 0% { opacity: .16; transform: scale(.9); } 100% { opacity: 1; transform: none; box-shadow: 0 0 26px 2px var(--c); } }
+@keyframes sp-blink { 0% { opacity: .16; } 45% { opacity: 1; } 100% { opacity: .16; } }
+@keyframes sp-go { 0% { opacity: .16; transform: scale(.9); } 100% { opacity: 1; transform: none; } }
 @keyframes sp-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-color-scheme: dark) { #sp { background: #0f1012; } .sp-h { background: #1d1f24; box-shadow: 0 0 0 1px #2c2f35, 0 18px 40px rgba(0,0,0,.5); } .sp-w { color: #f2f2f0; } }
 #sp[data-th] { background: var(--th-hero); overflow: hidden; isolation: isolate; } #sp[data-th] .sp-w { color: #fff; } #sp[data-th] .sp-h { background: #10141c; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 18px 40px rgba(0,0,0,.45); }
@@ -169,10 +169,11 @@ function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미
 
   window.SOLO = true; document.documentElement.classList.add('solo'); window.__DATA = W.data;
   B.links.forEach((h) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+  if (SP && spMin > 1000) await new Promise((r) => setTimeout(r, Math.max(0, 1450 - (performance.now() - spAt))));   // 12/21: 신호등이 다 켜진 뒤에 무거운 화면 준비를 시작 (노랑불이 끊겨 안 보이던 것)
   const st = document.createElement('style'); st.textContent = B.css; document.head.appendChild(st);
   document.body.innerHTML = B.body;
   const sc = document.createElement('script'); sc.textContent = B.js; document.body.appendChild(sc);
-  spOff();
+  setTimeout(() => spOff(true), 7000);
   window.__T = Math.round(performance.now()); document.documentElement.dataset.t = window.__T;
   try { const y = +sessionStorage.getItem('zy'); sessionStorage.removeItem('zy'); if (y) scrollTo(0, y); } catch (e) { }
 
@@ -180,25 +181,27 @@ function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미
   let act = 0, want = false, n = 0, last = Date.now();
   ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, () => { act = Date.now(); }, true));
   const busy = () => Date.now() - act < 4000 || [...document.querySelectorAll('.sw-ov')].some((x) => !x.hidden) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
-  const tick = () => { if (!busy()) { try { sessionStorage.setItem('zy', scrollY); sessionStorage.setItem('zq', SP || performance.now() - spAt < 2600 ? 'c' : '1'); } catch (e) { } return location.reload(); } if (++n < 40) setTimeout(tick, 3000); };
+  const tick = () => { if (!busy()) { try { sessionStorage.setItem('zy', scrollY); sessionStorage.setItem('zq', SP ? 'c' : '1'); } catch (e) { } return location.reload(); } if (++n < 40) setTimeout(tick, 3000); };
   const reloadSoon = () => { if (want) return; want = true; n = 0; tick(); };
   const today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
   const web = async () => { last = Date.now();
     try { const r = await rpc('web', [W.h]); if (r && !r.same) { LS.setItem('web-last', JSON.stringify(r)); W = r; reloadSoon(); } else pill(''); } catch (e) { pill(''); } };
-  if (!first) { if (W.data.today !== today) pill('새 자료 받는 중…'); web(); }
+  let w0 = null;
+  if (!first) { const stale = W.data.today !== today; if (stale) pill('새 자료 받는 중…'); const p0 = web(); if (stale) w0 = p0; }
   let hidAt = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) { hidAt = Date.now(); return; } if (hidAt && Date.now() - hidAt > 300000 && !busy()) { spShow(); setTimeout(() => spOff(), 60); } hidAt = 0; if (want) { n = 0; tick(); } else if (Date.now() - last > 60000) web(); });
   if (keep && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) { pill('공유 버튼 → «홈 화면에 추가»'); setTimeout(() => pill(''), 15000); }
 
   let vAt = 0;
-  const verCheck = () => { vAt = Date.now(); fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then(async (v) => {
+  const verCheck = () => { vAt = Date.now(); return fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.text() : '').then(async (v) => {
     v = v.trim(); if (!v || v === B.v || sessionStorage.getItem('zv') === v) return;
     sessionStorage.setItem('zv', v);
     const c = await caches.open('bm');
     await Promise.all(['./', 'app.bin'].map((u) => fetch(u, { cache: 'reload' }).then((r) => r.ok && c.put(new URL(u, location.href).href.split('#')[0].split('?')[0], r))));
     reloadSoon();
   }).catch(() => { }); };
-  verCheck();
+  const v0 = verCheck();
+  if (SP) Promise.race([Promise.allSettled([v0, w0]), new Promise((r) => setTimeout(r, Math.max(0, 3200 - (performance.now() - spAt))))]).then(() => { if (!want) return spOff(); setTimeout(() => spOff(), 2500); });   // 새 버전·새 날 자료로 바로 새로고침할 거면 시작 화면을 내리지 않고 그대로 이어 감 (초록 화면이 다시 뜨던 것)
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - vAt > 60000) verCheck(); });
   setInterval(() => { if (!document.hidden) verCheck(); }, 600000);
 })();
