@@ -132,6 +132,8 @@ function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미
   const spShow = (cont) => { try { if (!key || !spPhone() || SP) return;   // 12/21: 새로 열 때마다 항상 · 스스로 새로고침할 땐 끊기지 않게 이어서(cont)
     spAt = performance.now(); spMin = cont ? 800 : 1650; SP = document.createElement('div'); SP.id = 'sp'; if (cont) SP.className = 'cont';
     SP.innerHTML = '<div class="sp-in"><div class="sp-h"><i></i><i></i><i></i></div><div class="sp-w">Body &amp; Mind</div></div>'; document.documentElement.appendChild(SP); try { let k = LS.getItem('theme'); const iso = new Date(Date.now() + 324e5).toISOString().slice(0, 10); if (!TH[k]) { let c = null; try { c = JSON.parse(LS.getItem('th-now') || 'null'); } catch (e2) { } k = c && c.d === iso && TH[c.k] ? c.k : thAutoKey(iso); } if (k !== 'def' && TH[k]) { SP.dataset.th = k; SP.style.setProperty('--th-hero', TH[k][3]); thFx(SP, k, 26); } } catch (e1) { }
+    try { const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bm;   // 전용 앱: 시계·배터리 줄을 시작 화면 맨 위 색에 맞춘다 (1/1 영우: 어떤 테마·애니메이션에서도 위 띠가 이어지게)
+      if (h) { const g = getComputedStyle(SP).backgroundImage, m = (g && g !== 'none' ? g : getComputedStyle(SP).backgroundColor).match(/rgba?\(([^)]+)\)/); if (m) { const v = m[1].split(/[, /]+/).map(Number); h.postMessage({ op: 'bg', c: [v[0], v[1], v[2]], tmp: 1 }); } } } catch (e3) { }
   } catch (e) { } };
   { let q = ''; try { q = sessionStorage.getItem('zq') || ''; sessionStorage.removeItem('zq'); } catch (e) { } if (q !== '1') spShow(q === 'c'); }
   const setup = (msg) => {
