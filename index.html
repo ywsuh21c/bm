@@ -194,7 +194,7 @@ function thFx(host, key, n, soft) {   // host 안에 날리는 것 n 개 (이미
   let act = 0, want = false, n = 0, last = Date.now();
   ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, () => { act = Date.now(); }, true));
   const busy = () => Date.now() - act < 4000 || [...document.querySelectorAll('.sw-ov')].some((x) => !x.hidden) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
-  const tick = () => { if (!busy()) { try { sessionStorage.setItem('zy', scrollY); sessionStorage.setItem('zq', SP ? 'c' : '1'); } catch (e) { } return location.reload(); } if (++n < 40) setTimeout(tick, 3000); };
+  const tick = () => { if (!busy()) { try { sessionStorage.setItem('zy', scrollY); sessionStorage.setItem('zq', SP ? 'c' : '1'); } catch (e) { } return location.reload(); } setTimeout(tick, ++n < 40 ? 3000 : 15000); };   // 1/1: 2분 뒤 포기하던 것 → 쓰는 중이면 계속 기다렸다가 바꾼다 (맥 앱이 옛 화면에 머물던 원인)
   const reloadSoon = () => { if (want) return; want = true; n = 0; tick(); };
   const today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
   const web = async () => { last = Date.now();
